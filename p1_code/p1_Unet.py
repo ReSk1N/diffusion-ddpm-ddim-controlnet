@@ -4,9 +4,7 @@ import math
 from typing import Optional
 
 
-# ==============================================================
-# --- 1. Sinusoidal time embeddings ---
-# ==============================================================
+# Sinusoidal time embeddings
 class SinusoidalPositionEmbeddings(nn.Module):
     def __init__(self, dim: int):
         super().__init__()
@@ -23,9 +21,7 @@ class SinusoidalPositionEmbeddings(nn.Module):
         return emb
 
 
-# ==============================================================
-# --- 2. Attention Block (spatial self-attention) ---
-# ==============================================================
+# Attention Block (spatial self-attention)
 class AttentionBlock(nn.Module):
     """
     Multi-head self-attention over spatial positions.
@@ -60,9 +56,7 @@ class AttentionBlock(nn.Module):
         return x + out  # residual
 
 
-# ==============================================================
-# --- 3. ConvBlock with time/cond injection ---
-# ==============================================================
+# ConvBlock with time/cond injection
 class ConvBlock(nn.Module):
     def __init__(self, in_ch, out_ch, cond_dim):
         """
@@ -94,9 +88,7 @@ class ConvBlock(nn.Module):
         return h
 
 
-# ==============================================================
-# --- 4. Down / Up blocks with optional attention ---
-# ==============================================================
+# Down / Up blocks with optional attention
 class Down(nn.Module):
     def __init__(self, in_ch, out_ch, cond_dim, use_attn=False):
         super().__init__()
@@ -128,9 +120,7 @@ class Up(nn.Module):
         return x
 
 
-# ==============================================================
-# --- 5. UNet with class + domain conditioning and CFG support ---
-# ==============================================================
+# UNet with class + domain conditioning and CFG support
 class UNet(nn.Module):
     def __init__(
         self,
@@ -210,16 +200,12 @@ class UNet(nn.Module):
         B, _, _, _ = x.shape
         device = x.device
 
-        # -------------------------
         # time embedding
-        # -------------------------
         # produce a tdim-dim vector per sample
         t_sin = self.time_sin(timesteps)           # dims = tdim (SinusoidalPositionEmbeddings returns appropriate size)
         t_emb = self.time_mlp(t_sin)               # (B, tdim)
 
-        # -------------------------
         # class embedding (with CFG mapping)
-        # -------------------------
         if y is None:
             if self.uncond_id is None:
                 raise ValueError("y is None but model was built without unconditional id. Set num_classes=11 to enable CFG.")
@@ -236,9 +222,7 @@ class UNet(nn.Module):
 
         c_emb = self.cls_emb(y_ids)  # (B, cls_emb_dim)
 
-        # -------------------------
         # domain embedding
-        # -------------------------
         if self.use_domain:
             if domain is None:
                 raise ValueError("Model expects domain ids but domain is None. Provide domain tensor with values 0 or 1.")
@@ -248,14 +232,10 @@ class UNet(nn.Module):
         else:
             cond_cat = torch.cat([t_emb, c_emb], dim=1)
 
-        # -------------------------
         # project conditioning to cond vector used by conv blocks
-        # -------------------------
         cond = self.cond_proj(cond_cat)  # (B, tdim)
 
-        # -------------------------
         # forward U-Net
-        # -------------------------
         x = self.in_conv(x)
 
         d1_out, d1_skip = self.down1(x, cond)
@@ -272,9 +252,7 @@ class UNet(nn.Module):
         return out
 
 
-# ==============================================================
-# --- 6. Quick test ---
-# ==============================================================
+# Quick test
 if __name__ == "__main__":
     # Example: enable CFG by using num_classes=11 (0..9 + 10 as unconditional id),
     # and use domain handling (2 domains: MNIST=0, SVHN=1)

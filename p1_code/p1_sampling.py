@@ -21,9 +21,7 @@ torch.cuda.manual_seed_all(seed)
 torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 
-# ========================
 # Diffusion functions
-# ========================
 def sigmoid_beta_schedule(timesteps, start=0.0001, end=0.02, k=6):
     steps = torch.linspace(-k, k, timesteps)
     sig = torch.sigmoid(steps)
@@ -86,9 +84,7 @@ def sample_digit(model, digit, num_images, T, cfg_scale, domain, device='cuda'):
     return out_imgs
 
 
-# ========================
 # Main function
-# ========================
 def main(args):
     global betas, sqrt_alphas_cumprod, sqrt_one_minus_alphas_cumprod, sqrt_recip_alphas, posterior_variance
 

@@ -8,11 +8,11 @@ PyTorch implementations exploring three pillars of modern diffusion-based genera
 ## Method Overview
 
 ### 1. Conditional DDPM with Classifier-Free Guidance (`p1_code/`)
-- Implements a custom U-Net (`p1_Unet.py`) conditioned jointly on digit class (`0–9`) and visual domain (`0 = MNIST-M`, `1 = SVHN`).
+- Implements a custom U-Net (`p1_Unet.py`) conditioned jointly on digit class (`0-9`) and visual domain (`0 = MNIST-M`, `1 = SVHN`).
 - Uses a sigmoid beta schedule (`beta_start = 1e-4`, `beta_end = 0.02`, `k = 6`) and classifier-free guidance (`eps = eps_uncond + cfg_scale * (eps_cond - eps_uncond)`) during reverse diffusion sampling.
 
 ### 2. Deterministic DDIM Sampler (`p2_code/`)
-- Implements accelerated non-Markovian DDIM reverse sampling from saved initial noise tensors (`00.pt`–`09.pt`) using configurable stochasticity (`eta`) and step schedules (`UNet.py`, `utils.py`, `p2_sampling.py`).
+- Implements accelerated non-Markovian DDIM reverse sampling from saved initial noise tensors (`00.pt`-`09.pt`) using configurable stochasticity (`eta`) and step schedules (`UNet.py`, `utils.py`, `p2_sampling.py`).
 
 ### 3. ControlNet on Stable Diffusion v1.4 (`stable-diffusion/`)
 - Conditions Stable Diffusion v1.4 via ControlNet (`cldm`) and `DDIMSampler` (`stable-diffusion/p3_sampling.py`) for prompt- and structure-guided image generation.

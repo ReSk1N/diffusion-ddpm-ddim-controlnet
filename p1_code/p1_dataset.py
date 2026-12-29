@@ -16,32 +16,32 @@ class DigitsDataset(Dataset):
         self.transform = transform
         self.data = []
 
-        # --- Load CSVs ---
+        # Load CSVs
         mnistm_df = pd.read_csv(mnistm_csv)
         svhn_df = pd.read_csv(svhn_csv)
 
-        # --- Add MNIST-M data (domain 0) ---
+        # Add MNIST-M data (domain 0)
         for _, r in mnistm_df.iterrows():
             lab = int(r['label'])
             img_path = os.path.join(mnistm_path, r['image_name'])
             self.data.append((img_path, lab, 0))  # domain=0
 
-        # --- Add SVHN data (domain 1) ---
+        # Add SVHN data (domain 1)
         for _, r in svhn_df.iterrows():
             lab = int(r['label'])
             img_path = os.path.join(svhn_path, r['image_name'])
             self.data.append((img_path, lab, 1))  # domain=1
 
-        # --- Group by label ---
+        # Group by label
         grouped = {}
         for path, label, domain in self.data:
             grouped.setdefault(label, []).append((path, domain))
 
-        # --- Desired counts per label ---
+        # Desired counts per label
         target_counts = {1: 5010}
         default_count = 5010
 
-        # --- Resample to balance classes ---
+        # Resample to balance classes
         balanced_data = []
         for label, entries in grouped.items():
             count = target_counts.get(label, default_count)
@@ -55,7 +55,7 @@ class DigitsDataset(Dataset):
 
         self.data = balanced_data
 
-        # --- Print dataset composition ---
+        # Print dataset composition
         print("Final dataset composition:")
         for label in sorted(grouped.keys()):
             count = sum(1 for _, lab, _ in self.data if lab == label)
@@ -74,9 +74,7 @@ class DigitsDataset(Dataset):
 
 
 
-# ========================
 # Transform for 28x28 RGB images
-# ========================
 transform = transforms.Compose([
     transforms.ToTensor(),
     transforms.Normalize([0.5]*3, [0.5]*3)  # [-1,1] normalization

@@ -9,9 +9,7 @@ from torch.utils.data import DataLoader
 from p1_dataset import DigitsDataset, transform
 from p1_Unet import UNet
 
-# ========================
 # Scheduler:  beta schedule
-# ========================
 def sigmoid_beta_schedule(timesteps, start=0.0001, end=0.02, k=6):
     steps = torch.linspace(-k, k, timesteps)
     sig = torch.sigmoid(steps)
@@ -35,9 +33,7 @@ def forward_diffusion_sample(x_0, t, device="cpu"):
         noise.to(device)
     )
 
-# ========================
 # Config
-# ========================
 T = 1000
 BATCH_SIZE = 64
 IMG_SIZE = 28
@@ -47,9 +43,7 @@ os.makedirs(SAVE_DIR, exist_ok=True)
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
-# ========================
 # Diffusion terms
-# ========================
 betas = sigmoid_beta_schedule(T)
 alphas = 1. - betas
 alphas_cumprod = torch.cumprod(alphas, axis=0)
@@ -59,17 +53,13 @@ sqrt_alphas_cumprod = torch.sqrt(alphas_cumprod)
 sqrt_one_minus_alphas_cumprod = torch.sqrt(1. - alphas_cumprod)
 posterior_variance = betas * (1. - alphas_cumprod_prev) / (1. - alphas_cumprod)
 
-# ========================
 # Loss function
-# ========================
 def get_loss(model, x_0, t, y=None, domain=None):
     x_noisy, noise = forward_diffusion_sample(x_0, t, device)
     noise_pred = model(x_noisy, t, y=y, domain=domain)
     return ((noise-noise_pred)**2).mean()
 
-# ========================
 # Checkpoint utilities
-# ========================
 def save_checkpoint(model, optimizer, epoch, best_loss, path):
     state = {
         'epoch': epoch,
@@ -79,14 +69,6 @@ def save_checkpoint(model, optimizer, epoch, best_loss, path):
     }
     torch.save(state, path)
 
-def save_latest_checkpoint(model, optimizer, epoch, best_loss, path):
-    state = {
-        'epoch': epoch,
-        'model_state': model.state_dict(),
-        'optimizer_state': optimizer.state_dict(),
-        'best_loss': best_loss
-    }
-    torch.save(state, path)
 
 def load_checkpoint(model, optimizer, path, device):
     if os.path.exists(path):
@@ -95,15 +77,12 @@ def load_checkpoint(model, optimizer, path, device):
         optimizer.load_state_dict(checkpoint['optimizer_state'])
         start_epoch = checkpoint['epoch'] + 1
         best_loss = checkpoint['best_loss']
-        print(f"✅ Loaded checkpoint from {path}, resuming at epoch {start_epoch}")
+        print(f"Loaded checkpoint from {path}, resuming at epoch {start_epoch}")
         return start_epoch, best_loss
-    else:
-        print("No checkpoint found, starting from scratch")
-        return 0, float("inf")
+    print("No checkpoint found, starting from scratch")
+    return 0, float("inf")
 
-# ========================
 # Main
-# ========================
 if __name__ == "__main__":
     # Check predicted noise mean per channel at random t
     mnistm_path = r"/content/hw2_p1/mnistm/data"
@@ -151,10 +130,9 @@ if __name__ == "__main__":
 
         avg_loss = running_loss / len(dataloader)
         print(f"Epoch {epoch+1}/{EPOCHS}, Loss: {avg_loss:.6f}")
-        if (epoch+1) % 25 == 0:
-          save_path = os.path.join(SAVE_DIR, f"checkpoint{epoch+1}.pth")
-          save_latest_checkpoint(model, optimizer, epoch, best_loss, save_path)
-          #torch.save(model.state_dict(), os.path.join(SAVE_DIR, f"{epoch+1}_model.pth"))
+        if (epoch + 1) % 25 == 0:
+            save_path = os.path.join(SAVE_DIR, f"checkpoint{epoch+1}.pth")
+            save_checkpoint(model, optimizer, epoch, best_loss, save_path)
 
         # Save best model separately
         if avg_loss < best_loss:
